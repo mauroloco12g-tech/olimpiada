@@ -1,0 +1,27 @@
+DUELO MATEMÁTICO - ARCHIVOS Y PUBLICACIÓN
+
+ARCHIVOS
+- server.js     Servidor: salas, rondas, registro y panel de administración
+- index.html    Página del juego para alumnos
+- admin.html    Panel de administración (se abre en /admin)
+- package.json  Dependencias del servidor
+
+PUBLICAR EN RENDER
+1. Sube los archivos a un repositorio de GitHub.
+   Si ya subiste privacidad.html, bórralo del repositorio.
+2. En Render: New + > Web Service > elige el repositorio.
+   - Build Command: npm install
+   - Start Command: npm start
+   - Instance Type: Free
+3. En Environment agrega la variable ADMIN_PASSWORD con la contraseña del panel.
+4. Cuando diga "Live", usa el enlace de Render.
+
+PANEL DE ADMINISTRACIÓN (/admin)
+- Usuarios, partidas, ajustes y exportación a Excel (CSV).
+- Tras 5 contraseñas incorrectas, el acceso se bloquea 15 minutos.
+- El ranking público muestra iniciales (por ejemplo "Ana P."), salvo que
+  actives los nombres completos en Ajustes.
+
+NOTA
+Los datos se guardan en un archivo del servidor. En Render gratis pueden
+perderse al reiniciar. Para uso real se recomienda una base de datos.

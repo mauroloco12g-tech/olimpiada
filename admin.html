@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración · Duelo Matemático</title>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; background:#f1f5f9; color:#0f172a; }
+.oculto { display:none !important; }
+header { background:#0f172a; color:#fff; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; }
+header h1 { font-size:1.05rem; margin:0; font-weight:700; }
+header button { background:transparent; color:#cbd5e1; border:1px solid #334155; border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; font-size:.85rem; }
+main { max-width:1100px; margin:0 auto; padding:22px; }
+.tabs { display:flex; gap:4px; border-bottom:2px solid #e2e8f0; margin-bottom:18px; }
+.tab { background:none; border:none; padding:10px 16px; font:inherit; font-weight:600; color:#64748b; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; }
+.tab.on { color:#1d4ed8; border-bottom-color:#1d4ed8; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+.stat { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; }
+.stat .n { font-size:1.6rem; font-weight:700; }
+.stat .l { font-size:.8rem; color:#64748b; text-transform:uppercase; letter-spacing:.05em; }
+.card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:18px; margin-bottom:16px; }
+.card h2 { font-size:1rem; margin:0 0 12px; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; }
+th { text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:#64748b; padding:8px; border-bottom:2px solid #e2e8f0; }
+td { padding:9px 8px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+td.num { text-align:center; }
+.btn { padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; font:inherit; font-size:.8rem; cursor:pointer; margin-right:4px; white-space:nowrap; }
+.btn:hover { border-color:#1d4ed8; color:#1d4ed8; }
+.btn.peligro { color:#b91c1c; border-color:#fecaca; }
+.btn.peligro:hover { background:#fef2f2; border-color:#b91c1c; color:#b91c1c; }
+.btn.primario { background:#1d4ed8; color:#fff; border-color:#1d4ed8; padding:9px 16px; font-size:.9rem; }
+.btn.primario:hover { background:#1e40af; color:#fff; }
+.fila { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+label.campo { font-size:.85rem; color:#475569; display:flex; flex-direction:column; gap:4px; }
+input[type=text], input[type=password], input[type=number] { padding:9px 10px; border:1px solid #cbd5e1; border-radius:6px; font:inherit; width:150px; }
+.login { max-width:340px; margin:80px auto; }
+.msg { font-size:.9rem; min-height:1.3em; margin-top:8px; }
+.msg.err { color:#b91c1c; }
+.msg.ok { color:#15803d; }
+.vacio { color:#64748b; text-align:center; padding:18px; }
+.chip { display:inline-block; padding:2px 8px; border-radius:999px; background:#e0e7ff; color:#3730a3; font-size:.78rem; font-weight:600; }
+.scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+
+<div id="login" class="login card">
+  <h2>Acceso de administrador</h2>
+  <label class="campo">Contraseña
+    <input type="password" id="pass" placeholder="••••••••" style="width:100%">
+  </label>
+  <div style="margin-top:14px"><button class="btn primario" id="entrar" style="width:100%">Entrar</button></div>
+  <div class="msg err" id="errLogin"></div>
+</div>
+
+<div id="panel" class="oculto">
+  <header>
+    <h1>⚔️ Administración · Duelo Matemático</h1>
+    <button id="salir">Cerrar sesión</button>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stUsuarios">0</div><div class="l">Usuarios</div></div>
+      <div class="stat"><div class="n" id="stPartidas">0</div><div class="l">Partidas registradas</div></div>
+      <div class="stat"><div class="n" id="stSalas">0</div><div class="l">Salas activas</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="usuarios">Usuarios</button>
+      <button class="tab" data-tab="partidas">Partidas</button>
+      <button class="tab" data-tab="ajustes">Ajustes del juego</button>
+    </div>
+
+    <section id="tab-usuarios" class="card">
+      <h2>Usuarios registrados</h2>
+      <div style="margin-bottom:10px"><button class="btn" id="exUsuarios">⬇️ Exportar a Excel (CSV)</button></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Nombre</th><th class="num">Partidas</th><th class="num">Victorias</th><th class="num">Derrotas</th><th class="num">Empates</th><th class="num">Rondas ganadas</th><th></th></tr></thead>
+        <tbody id="tbUsuarios"></tbody>
+      </table></div>
+      <div id="vacioUsuarios" class="vacio oculto">Aún no hay usuarios registrados.</div>
+    </section>
+
+    <section id="tab-partidas" class="card oculto">
+      <h2>Historial de partidas</h2>
+      <div style="margin-bottom:10px"><button class="btn" id="exPartidas">⬇️ Exportar a Excel (CSV)</button></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Fecha</th><th>Sala</th><th>Jugadores</th><th>Marcador</th><th>Ganador</th><th>Nivel</th><th></th></tr></thead>
+        <tbody id="tbPartidas"></tbody>
+      </table></div>
+      <div id="vacioPartidas" class="vacio oculto">Aún no hay partidas.</div>
+    </section>
+
+    <section id="tab-ajustes" class="card oculto">
+      <h2>Ajustes del juego</h2>
+      <p style="margin:0 0 14px;color:#64748b;font-size:.9rem">Los cambios aplican a las partidas nuevas. Las que ya están en curso no cambian.</p>
+      <div style="margin-bottom:14px"><label class="campo" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="aPublicos"> Mostrar nombres completos en el ranking público (por defecto solo se muestran iniciales)</label></div>
+      <div class="fila">
+        <label class="campo">Rondas por partida<input type="number" id="aRondas" min="1" max="50"></label>
+        <label class="campo">Tiempo mínimo (s)<input type="number" id="aTMin" min="3"></label>
+        <label class="campo">Tiempo máximo (s)<input type="number" id="aTMax" max="300"></label>
+        <label class="campo">Tiempo por defecto (s)<input type="number" id="aTDef" min="3"></label>
+      </div>
+      <button class="btn primario" id="guardarAjustes">Guardar ajustes</button>
+      <div class="msg" id="msgAjustes"></div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0">
+      <h2 style="color:#b91c1c">Zona de peligro</h2>
+      <p style="margin:0 0 12px;color:#64748b;font-size:.9rem">Borra todos los usuarios y el historial de partidas. No se puede deshacer.</p>
+      <button class="btn peligro" id="reiniciarTodo">Reiniciar todo el ranking</button>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem('admTok') || '';
+let datos = null;
+
+function escapar(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function api(ruta, cuerpo) {
+  const r = await fetch(ruta, {
+    method: cuerpo ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { salir(); throw new Error(j.error || 'Sesión no válida'); }
+  if (!r.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+
+function mostrarPanel() { $('login').classList.add('oculto'); $('panel').classList.remove('oculto'); }
+function salir() {
+  token = ''; sessionStorage.removeItem('admTok');
+  $('panel').classList.add('oculto'); $('login').classList.remove('oculto');
+}
+
+async function entrar() {
+  $('errLogin').textContent = '';
+  try {
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pass').value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    token = j.token; sessionStorage.setItem('admTok', token);
+    $('pass').value = '';
+    mostrarPanel();
+    await cargar();
+  } catch (e) { $('errLogin').textContent = e.message || 'No pude entrar'; }
+}
+
+async function cargar() {
+  try {
+    datos = await api('/api/admin/resumen');
+    $('stUsuarios').textContent = datos.usuarios.length;
+    $('stPartidas').textContent = datos.totalPartidas;
+    $('stSalas').textContent = datos.salas;
+    pintarUsuarios();
+    pintarPartidas();
+    pintarAjustes();
+  } catch (e) { alert(e.message); }
+}
+
+function pintarUsuarios() {
+  const tb = $('tbUsuarios');
+  tb.innerHTML = '';
+  $('vacioUsuarios').classList.toggle('oculto', datos.usuarios.length > 0);
+  datos.usuarios.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${escapar(u.nombre)}</b></td><td class="num">${u.partidas}</td><td class="num">${u.victorias}</td><td class="num">${u.derrotas || 0}</td><td class="num">${u.empates || 0}</td><td class="num">${u.rondas || 0}</td><td></td>`;
+    const td = tr.lastElementChild;
+    td.appendChild(boton('Renombrar', () => accion('/api/admin/usuario/renombrar', { clave: u.clave, nuevo: prompt('Nuevo nombre para ' + u.nombre + ':', u.nombre) }, '¿Renombrar?')));
+    td.appendChild(boton('Reiniciar stats', () => accion('/api/admin/usuario/reiniciar', { clave: u.clave }, '¿Poner en cero las estadísticas de ' + u.nombre + '?')));
+    td.appendChild(boton('Borrar', () => accion('/api/admin/usuario/borrar', { clave: u.clave }, '¿Borrar a ' + u.nombre + ' del ranking?'), true));
+    tb.appendChild(tr);
+  });
+}
+
+function pintarPartidas() {
+  const tb = $('tbPartidas');
+  tb.innerHTML = '';
+  $('vacioPartidas').classList.toggle('oculto', datos.partidas.length > 0);
+  datos.partidas.forEach((p, i) => {
+    const fecha = new Date(p.fecha).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+    const marcador = p.nombres.map((n, k) => `${escapar(n)} ${p.puntos[k]}`).join(' · ');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${fecha}</td><td><span class="chip">${escapar(p.sala)}</span></td><td>${p.nombres.map(escapar).join(' vs ')}</td><td>${marcador}</td><td>${p.ganador ? escapar(p.ganador) : 'Empate'}</td><td>${escapar(p.nivel || '')}</td><td></td>`;
+    tr.lastElementChild.appendChild(boton('Borrar', () => accion('/api/admin/partida/borrar', { indice: i }, '¿Borrar esta partida? Las estadísticas se recalcularán.'), true));
+    tb.appendChild(tr);
+  });
+}
+
+function pintarAjustes() {
+  const a = datos.ajustes;
+  $('aRondas').value = a.rondas;
+  $('aTMin').value = a.tiempoMin;
+  $('aTMax').value = a.tiempoMax;
+  $('aTDef').value = a.tiempoDef;
+  $('aPublicos').checked = !!a.nombresPublicos;
+}
+
+function boton(texto, fn, peligro) {
+  const b = document.createElement('button');
+  b.className = 'btn' + (peligro ? ' peligro' : '');
+  b.textContent = texto;
+  b.addEventListener('click', fn);
+  return b;
+}
+
+async function accion(ruta, cuerpo, pregunta) {
+  if (cuerpo.nuevo === null || (cuerpo.nuevo !== undefined && !cuerpo.nuevo)) return;
+  if (pregunta && !confirm(pregunta)) return;
+  try { await api(ruta, cuerpo); await cargar(); }
+  catch (e) { alert(e.message); }
+}
+
+$('guardarAjustes').addEventListener('click', async () => {
+  $('msgAjustes').className = 'msg';
+  try {
+    await api('/api/admin/ajustes', {
+      rondas: $('aRondas').value, tiempoMin: $('aTMin').value, tiempoMax: $('aTMax').value, tiempoDef: $('aTDef').value, nombresPublicos: $('aPublicos').checked
+    });
+    $('msgAjustes').className = 'msg ok';
+    $('msgAjustes').textContent = '✅ Ajustes guardados.';
+    await cargar();
+  } catch (e) { $('msgAjustes').className = 'msg err'; $('msgAjustes').textContent = e.message; }
+});
+
+async function descargar(tipo) {
+  try {
+    const r = await fetch('/api/admin/exportar?tipo=' + tipo, { headers: { 'x-admin-token': token } });
+    if (!r.ok) throw new Error('No se pudo exportar');
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a');
+    a.href = url; a.download = tipo + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { alert(e.message); }
+}
+$('exUsuarios').addEventListener('click', () => descargar('usuarios'));
+$('exPartidas').addEventListener('click', () => descargar('partidas'));
+
+$('reiniciarTodo').addEventListener('click', async () => {
+  if (!confirm('¿Borrar TODOS los usuarios y partidas? No se puede deshacer.')) return;
+  if (!confirm('Última confirmación: se perderá todo el ranking.')) return;
+  await accion('/api/admin/reiniciarRanking', {});
+});
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  ['usuarios', 'partidas', 'ajustes'].forEach(t => $('tab-' + t).classList.toggle('oculto', t !== b.dataset.tab));
+}));
+$('entrar').addEventListener('click', entrar);
+$('pass').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+$('salir').addEventListener('click', salir);
+
+if (token) { mostrarPanel(); cargar(); }
+</script>
+</body>
+</html>
