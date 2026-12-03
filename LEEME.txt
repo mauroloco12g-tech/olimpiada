@@ -1,27 +1,33 @@
-DUELO MATEMÁTICO - ARCHIVOS Y PUBLICACIÓN
+RETOS DEL CONOCIMIENTO - ARCHIVOS Y PUBLICACIÓN
 
 ARCHIVOS
-- server.js     Servidor: salas, rondas, registro y panel de administración
-- index.html    Página del juego para alumnos
-- admin.html    Panel de administración (se abre en /admin)
-- package.json  Dependencias del servidor
+- server.js       Servidor: salas, retos entre jugadores, partidas y ranking
+- index.html      Página del juego (alumnos)
+- preguntas.json  Banco de 200 preguntas (con respuestas correctas)
+- package.json    Dependencias (ws) y comando de inicio
+- LEEME.txt       Estas instrucciones
 
-PUBLICAR EN RENDER
-1. Sube los archivos a un repositorio de GitHub.
-   Si ya subiste privacidad.html, bórralo del repositorio.
+CÓMO JUGAR
+1. Escribe tu nombre y entra a una sala (o deja el código vacío para crear una).
+2. Comparte el código de la sala con tus compañeros.
+3. Pulsa "Retar" junto al nombre de un compañero, elige cuántas preguntas
+   (5, 10, 20 o 30) y la materia.
+4. El compañero acepta o rechaza. Si acepta, empieza el duelo.
+5. Cada pregunta tiene 15 segundos. Gana quien tenga más aciertos; si
+   empatan, gana quien respondió más rápido.
+
+PUBLICAR EN GITHUB Y RENDER
+1. Sube los archivos (incluido preguntas.json) a la raíz de un repositorio.
 2. En Render: New + > Web Service > elige el repositorio.
    - Build Command: npm install
    - Start Command: npm start
    - Instance Type: Free
-3. En Environment agrega la variable ADMIN_PASSWORD con la contraseña del panel.
-4. Cuando diga "Live", usa el enlace de Render.
+3. Cuando diga "Live", comparte el enlace de Render con tus alumnos.
 
-PANEL DE ADMINISTRACIÓN (/admin)
-- Usuarios, partidas, ajustes y exportación a Excel (CSV).
-- Tras 5 contraseñas incorrectas, el acceso se bloquea 15 minutos.
-- El ranking público muestra iniciales (por ejemplo "Ana P."), salvo que
-  actives los nombres completos en Ajustes.
-
-NOTA
-Los datos se guardan en un archivo del servidor. En Render gratis pueden
-perderse al reiniciar. Para uso real se recomienda una base de datos.
+NOTAS
+- El ranking se guarda en datos/ranking.json. En Render gratis ese archivo
+  puede borrarse al reiniciar el servicio. Para conservarlo de forma segura
+  se necesita una base de datos o un disco persistente (de pago).
+- El plan gratis de Render se duerme tras un rato sin visitas; la primera
+  carga puede tardar unos segundos.
+- Cada sala admite hasta 12 jugadores.
