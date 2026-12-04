@@ -67,11 +67,10 @@ function salirSala(ws) {
 
 function entrarSala(ws, codigo, nombre) {
   salirSala(ws);
-  let code = String(codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-  if (!code) code = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const code = 'SALA';
   let s = salas.get(code);
   if (!s) { s = { codigo: code, jugadores: new Map() }; salas.set(code, s); }
-  if (s.jugadores.size >= 12) { enviar(ws, { t: 'error', msg: 'La sala está llena (máximo 12 jugadores).' }); return; }
+  if (s.jugadores.size >= 50) { enviar(ws, { t: 'error', msg: 'La sala está llena (máximo 50 jugadores).' }); return; }
   s.jugadores.set(ws.id, { id: ws.id, nombre, ws, partida: null, reto: null });
   ws.sala = code;
   enviar(ws, { t: 'entraste', codigo: code });

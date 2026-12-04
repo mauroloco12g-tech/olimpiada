@@ -65,22 +65,20 @@ function conectar() {
 }
 
 function pantallaLogin() {
-  $.innerHTML = `<p class="sub">Escribe tu nombre y entra a una sala. Si no escribes código, se crea una sala nueva que puedes compartir.</p>
+  $.innerHTML = `<p class="sub">Escribe tu nombre para entrar a la sala de todos.</p>
     <input id="nom" maxlength="16" placeholder="Tu nombre">
-    <input id="cod" maxlength="6" placeholder="Código de sala (opcional)" style="text-transform:uppercase">
     <button class="btn" onclick="entrar()">Entrar a la sala</button>
     <button class="link" onclick="pantallaRanking()">🏆 Ver ranking</button>${avisoHTML()}`;
   aviso = '';
 }
 function entrar() {
   const n = document.getElementById('nom').value.trim();
-  const c = document.getElementById('cod').value.trim();
   if (!n) { aviso = 'Escribe tu nombre.'; return pantallaLogin(); }
-  enviar({ t: 'entrar', nombre: n, sala: c });
+  enviar({ t: 'entrar', nombre: n });
 }
 
 function pantallaSala() {
-  $.innerHTML = `<div class="meta"><span>Sala <b>${E(codigo)}</b></span><span>${jugadores.length} en la sala</span></div>
+  $.innerHTML = `<div class="meta"><span><b>Sala de todos</b></span><span>${jugadores.length} en la sala</span></div>
     ${reto ? `<div class="reto"><b>${E(reto.nombre)}</b> te reta: ${reto.n} preguntas · ${E(reto.bloqueNombre)}
       <div class="row"><button class="ok" onclick="responderReto(true)">Aceptar</button><button class="no" onclick="responderReto(false)">Rechazar</button></div></div>` : ''}
     <div class="lista">${jugadores.map(j => `<div class="jug"><span>${E(j.nombre)}${j.id === yo ? ' (tú)' : ''}${j.ocupado ? ' · en reto' : ''}</span>
